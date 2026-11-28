@@ -1,0 +1,5 @@
+app/config.local.php
+data/backups/
+data/sessions/
+data/uploads/
+data/error.log
