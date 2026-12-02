@@ -5,6 +5,7 @@ require __DIR__ . '/helpers.php';
 require __DIR__ . '/auth.php';
 require __DIR__ . '/lib.php';
 require __DIR__ . '/dump.php';
+require __DIR__ . '/ai.php';
 
 db(); // creates data folders, creates + migrates the database on first run
 session_save_path(DATA_DIR . '/sessions');

@@ -39,7 +39,10 @@ function migrate(PDO $pdo): void {
     $has = (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'users'")->fetchColumn();
     if (!$has) run_sql_file($pdo, APP_ROOT . '/database/schema.sql');
     $v = (int)$pdo->query("SELECT v FROM settings WHERE k = 'schema_version'")->fetchColumn();
-    // if ($v < 2) { $pdo->exec('ALTER TABLE ...'); $pdo->exec("UPDATE settings SET v='2' WHERE k='schema_version'"); }
+    if ($v < 2) {   // v2: AI-supported functions
+        run_sql_file($pdo, APP_ROOT . '/database/ai_schema.sql');
+        $pdo->exec("UPDATE settings SET v='2' WHERE k='schema_version'");
+    }
 }
 
 function run_sql_file(PDO $pdo, string $file): void {

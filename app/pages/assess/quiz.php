@@ -35,6 +35,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash('ok', 'Question saved.'); redirect('assessments', ['t' => 'quiz', 'id' => $qid, 'q' => 'new']);
     }
     if ($act === 'delete_question') { q('DELETE FROM questions WHERE id=?', [(int)post('id')]); redirect('assessments', ['t' => 'quiz', 'id' => (int)post('quiz_id')]); }
+    if ($act === 'ai_draft') {
+        $qid = (int)post('quiz_id'); $quiz = row('SELECT * FROM quizzes WHERE id=?', [$qid]);
+        if (!$quiz) redirect('assessments', ['t' => 'quizzes']);
+        $text = ''; $lids = array_filter(array_map('intval', (array)($_POST['lessons'] ?? [])));
+        foreach ($lids as $lid) {
+            $l = row("SELECT l.title, l.content FROM lessons l JOIN sections s ON s.id=l.section_id WHERE l.id=? AND s.course_id=?", [$lid, $quiz['course_id']]);
+            if ($l && trim((string)$l['content']) !== '') $text .= $l['title'] . "\n" . strip_tags($l['content']) . "\n\n";
+        }
+        $text .= post('paste');
+        $r = ai_draft_questions($text, (int)post('count', '5'), (array)($_POST['types'] ?? ['mcq']));
+        if (!$r['ok']) { flash('err', $r['error']); redirect('assessments', ['t' => 'quiz', 'id' => $qid]); }
+        $lid1 = count($lids) === 1 ? reset($lids) : null;
+        foreach ($r['questions'] as $d)
+            q('INSERT INTO ai_drafts(quiz_id,lesson_id,type,body,options,answer,model,created_at) VALUES(?,?,?,?,?,?,?,?)',
+              [$qid, $lid1, $d['type'], $d['body'], $d['options'], $d['answer'], $r['model'], date('Y-m-d H:i:s')]);
+        log_activity('ai quiz draft', $quiz['title'] . ' (' . count($r['questions']) . ')');
+        flash('ok', count($r['questions']) . ' draft questions are ready below. Review each one before it is added to the quiz.');
+        redirect('assessments', ['t' => 'quiz', 'id' => $qid]);
+    }
+    if ($act === 'ai_decide') {
+        $d = row('SELECT * FROM ai_drafts WHERE id=? AND status=?', [(int)post('id'), 'pending']);
+        if (!$d) { flash('err', 'That draft was already reviewed.'); redirect('assessments', ['t' => 'quizzes']); }
+        $back = ['t' => 'quiz', 'id' => $d['quiz_id']]; $now = date('Y-m-d H:i:s');
+        $rating = in_array((int)post('rating'), [1, 2, 3, 4, 5], true) ? (int)post('rating') : null;
+        if (post('decision') === 'reject') {
+            q("UPDATE ai_drafts SET status='rejected', rating=?, decided_at=? WHERE id=?", [$rating, $now, $d['id']]);
+            flash('ok', 'Draft rejected.'); redirect('assessments', $back);
+        }
+        $c = ai_clean_question(['type' => $d['type'], 'question' => post('body'),
+            'options' => preg_split('/\r?\n/', post('options')), 'answer' => $d['type'] === 'mcq' ? post('answer') : post('answer')]);
+        if (!$c) { flash('err', 'The question is not complete (check the options and the correct answer), so it was not added.'); redirect('assessments', $back); }
+        $edited = $c['body'] !== trim($d['body']) || $c['options'] !== $d['options'] || mb_strtolower($c['answer']) !== mb_strtolower((string)$d['answer']);
+        q('INSERT INTO questions(quiz_id,type,body,options,answer,marks,sort) VALUES(?,?,?,?,?,?,?)',
+          [$d['quiz_id'], $c['type'], $c['body'], $c['options'], $c['answer'], max(0, (float)post('marks', '1')), 1 + (int)val('SELECT COALESCE(MAX(sort),0) FROM questions WHERE quiz_id=?', [$d['quiz_id']])]);
+        q('UPDATE ai_drafts SET status=?, rating=?, question_id=?, decided_at=? WHERE id=?', [$edited ? 'edited' : 'accepted', $rating, (int)db()->lastInsertId(), $now, $d['id']]);
+        flash('ok', $edited ? 'Question added (with your edits).' : 'Question added.'); redirect('assessments', $back);
+    }
     if ($act === 'submit') {
         $quiz = row('SELECT * FROM quizzes WHERE id=?', [(int)post('quiz_id')]); $eid = (int)post('enrollment_id');
         if (!$quiz || !enrollment_info($eid)) { flash('err', 'Quiz or student not found.'); redirect('assessments', ['t' => 'quizzes']); }
@@ -117,6 +154,38 @@ function tick(){var m=Math.floor(s/60),x=s%60;t.textContent=(m<10?'0':'')+m+':'+
   <label class="q-short">Accepted answer(s) <small class="muted">(separate alternatives with |)</small><input name="answer" value="<?= $et === 'short' ? e($ea) : '' ?>" data-for="short"></label>
   <div class="row"><button class="btn primary">Save question</button><?php if ($eq): ?><a class="btn" href="<?= url('assessments', ['t' => 'quiz', 'id' => $quiz['id'], 'q' => 'new']) ?>">New question</a><?php endif; ?></div>
 </form></div>
+<?php
+$drafts = rows("SELECT * FROM ai_drafts WHERE quiz_id=? AND status='pending' ORDER BY id", [$quiz['id']]);
+$dst = row("SELECT COUNT(*) n, SUM(status='accepted') a, SUM(status='edited') e, SUM(status='rejected') r, ROUND(AVG(rating),2) avg FROM ai_drafts WHERE quiz_id=? AND status<>'pending'", [$quiz['id']]);
+$lessonOpts = rows("SELECT l.id, l.title, s.title AS sec FROM lessons l JOIN sections s ON s.id=l.section_id WHERE s.course_id=? AND l.type='text' AND l.content IS NOT NULL AND l.content<>'' ORDER BY s.sort, l.sort", [$quiz['course_id']]); ?>
+<section class="panel" id="ai">
+  <h2>Draft questions with AI <span class="pill"><?= count($drafts) ?> to review</span></h2>
+  <?php if (!ai_enabled()): ?><p class="muted">AI drafting is off. To switch it on, add an <code>AI_API_KEY</code> line to <code>app/config.local.php</code>. Everything else works without it.</p>
+  <?php else: ?>
+  <p class="muted small">Needs internet. Only the lesson text is sent. Nothing reaches the quiz until you accept it.</p>
+  <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="ai_draft"><input type="hidden" name="quiz_id" value="<?= $quiz['id'] ?>">
+    <?php if ($lessonOpts): ?><label>Lessons to use <small class="muted">(Ctrl-click for several)</small><select name="lessons[]" multiple size="<?= min(6, count($lessonOpts)) ?>"><?php foreach ($lessonOpts as $l): ?><option value="<?= $l['id'] ?>"><?= e($l['sec']) ?> › <?= e($l['title']) ?></option><?php endforeach; ?></select></label><?php endif; ?>
+    <label>…or paste lesson text<textarea name="paste" rows="3" placeholder="Paste a few paragraphs"></textarea></label>
+    <div class="grid2"><label>How many<input type="number" name="count" min="1" max="10" value="5"></label>
+      <label>Types<span class="row"><label class="check"><input type="checkbox" name="types[]" value="mcq" checked> Multiple choice</label><label class="check"><input type="checkbox" name="types[]" value="tf" checked> True / False</label><label class="check"><input type="checkbox" name="types[]" value="short"> Short answer</label></span></label></div>
+    <button class="btn primary">Draft questions</button>
+  </form>
+  <?php endif; ?>
+  <?php foreach ($drafts as $d): $do = $d['options'] ? json_decode($d['options'], true) : []; ?>
+  <form method="post" class="form qdraft" style="border-top:1px solid #0002;margin-top:1rem;padding-top:.8rem"><?= csrf_field() ?><input type="hidden" name="action" value="ai_decide"><input type="hidden" name="id" value="<?= $d['id'] ?>">
+    <small class="muted"><?= $qtypes[$d['type']] ?> · AI draft</small>
+    <label>Question<textarea name="body" rows="2"><?= e($d['body']) ?></textarea></label>
+    <?php if ($d['type'] === 'mcq'): ?><label>Options (one per line)<textarea name="options" rows="4"><?= e(implode("\n", $do)) ?></textarea></label>
+      <label>Correct option number<input type="number" min="1" name="answer" value="<?= (int)$d['answer'] + 1 ?>"></label>
+    <?php elseif ($d['type'] === 'tf'): ?><label>Correct answer<select name="answer"><option value="true" <?= sel('true', $d['answer']) ?>>True</option><option value="false" <?= sel('false', $d['answer']) ?>>False</option></select></label>
+    <?php else: ?><label>Accepted answer(s)<input name="answer" value="<?= e($d['answer']) ?>"></label><?php endif; ?>
+    <div class="grid2"><label>Marks<input type="number" step="0.5" min="0" name="marks" value="1"></label>
+      <label>Your rating<select name="rating"><option value="">—</option><?php for ($i = 5; $i >= 1; $i--): ?><option><?= $i ?></option><?php endfor; ?></select></label></div>
+    <div class="row"><button class="btn primary" name="decision" value="accept">Add to quiz</button><button class="btn danger" name="decision" value="reject">Reject</button></div>
+  </form>
+  <?php endforeach; ?>
+  <?php if ((int)$dst['n']): ?><p class="muted small" style="margin-top:1rem">Reviewed so far: <?= (int)$dst['n'] ?> · accepted as is <?= (int)$dst['a'] ?> · edited <?= (int)$dst['e'] ?> · rejected <?= (int)$dst['r'] ?><?= $dst['avg'] ? ' · average rating ' . $dst['avg'] : '' ?></p><?php endif; ?>
+</section>
 <form method="post" class="panel form narrow"><?= csrf_field() ?><input type="hidden" name="action" value="save_quiz"><input type="hidden" name="id" value="<?= $quiz['id'] ?>"><input type="hidden" name="course_id" value="<?= $quiz['course_id'] ?>">
   <h2>Quiz settings</h2><label>Title<input name="title" value="<?= e($quiz['title']) ?>" required></label>
   <div class="grid2"><label>Pass mark %<input type="number" min="0" max="100" name="pass_pct" value="<?= (int)$quiz['pass_pct'] ?>"></label><label>Time limit (min, 0 = none)<input type="number" min="0" name="minutes" value="<?= (int)$quiz['minutes'] ?>"></label></div>
