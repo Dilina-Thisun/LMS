@@ -1,16 +1,6 @@
 <?php
 $qtypes = ['mcq' => 'Multiple choice', 'tf' => 'True / False', 'short' => 'Short answer'];
 
-function grade_answer(array $q, $given): float {
-    $given = is_string($given) ? trim($given) : $given;
-    if ($given === '' || $given === null) return 0;
-    if ($q['type'] === 'short') {
-        foreach (explode('|', (string)$q['answer']) as $ok) if (mb_strtolower(trim($ok)) === mb_strtolower($given)) return (float)$q['marks'];
-        return 0;
-    }
-    return (string)$given === (string)$q['answer'] ? (float)$q['marks'] : 0;
-}
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check(); $act = post('action');
     if ($act === 'save_quiz') {

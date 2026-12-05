@@ -191,3 +191,14 @@ function next_certificate_no(): string {
     do { $no = sprintf('CERT-%s-%04d', $y, $n++); } while (val('SELECT 1 FROM certificates WHERE cert_no=?', [$no]));
     return $no;
 }
+
+/** Marks earned for one quiz answer (mcq / tf compared exactly, short answers case-insensitive against any accepted alternative). */
+function grade_answer(array $q, $given): float {
+    $given = is_string($given) ? trim($given) : $given;
+    if ($given === '' || $given === null) return 0;
+    if ($q['type'] === 'short') {
+        foreach (explode('|', (string)$q['answer']) as $ok) if (mb_strtolower(trim($ok)) === mb_strtolower($given)) return (float)$q['marks'];
+        return 0;
+    }
+    return (string)$given === (string)$q['answer'] ? (float)$q['marks'] : 0;
+}

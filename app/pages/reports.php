@@ -12,6 +12,21 @@ if ($a === 'transcript') {
     echo '</table><p class="muted small">Printed ' . fdate($today) . '. Grades are computed from recorded quiz, assignment and exam results.</p></div>';
     print_end(); exit;
 }
+if ($a === 'ml_csv') {   // anonymised mid-course snapshot of finished enrolments, for training the early-warning model
+    $salt = setting('ml_salt', ''); if ($salt === '') { $salt = bin2hex(random_bytes(8)); set_setting('ml_salt', $salt); }
+    $o = [];
+    foreach (rows("SELECT e.id, e.student_id, b.start_date, b.end_date FROM enrollments e JOIN batches b ON b.id=e.batch_id WHERE e.status IN ('completed','dropped') AND b.start_date IS NOT NULL AND b.end_date IS NOT NULL") as $r) {
+        $y = risk_label((int)$r['id']); if ($y === null) continue;
+        $cut = date('Y-m-d', (int)((strtotime($r['start_date']) + strtotime($r['end_date'])) / 2));
+        $f = risk_features((int)$r['id'], $cut); if ($f['sessions'] === 0 && $f['results'] === 0) continue;
+        $o[] = [substr(sha1($salt . $r['student_id'] . '-' . $r['id']), 0, 10), $f['attendance_rate'], $f['avg_score'], $f['fee_arrears_ratio'], $y];
+    }
+    csv_out('early-warning-data', ['rid', 'attendance_rate', 'avg_score', 'fee_arrears_ratio', 'at_risk'], $o);
+}
+if ($a === 'ai_csv') {
+    csv_out('ai-quiz-drafts', ['id', 'quiz_id', 'type', 'status', 'rating', 'model', 'created_at', 'decided_at'],
+            array_map('array_values', rows("SELECT id, quiz_id, type, status, rating, model, created_at, decided_at FROM ai_drafts ORDER BY id")));
+}
 if ($a === 'income_csv' || $a === 'outstanding_csv' || $a === 'courses_csv') {
     if ($a === 'income_csv') csv_out('income', ['Date', 'Receipt', 'Student', 'Method', 'Amount'], array_map('array_values', rows('SELECT p.paid_at, p.receipt_no, ' . SNAME . ', p.method, p.amount FROM payments p JOIN students s ON s.id=p.student_id WHERE p.paid_at BETWEEN ? AND ? ORDER BY p.paid_at', [$from, $to])));
     if ($a === 'outstanding_csv') { $o = []; foreach (rows('SELECT * FROM (' . invoice_sql() . ') AS inv WHERE paid < amount - 0.005 ORDER BY due_date') as $i) $o[] = [$i['scode'], $i['sname'], $i['title'], $i['due_date'], $i['amount'], $i['paid'], round($i['amount'] - $i['paid'], 2), invoice_status($i)]; csv_out('outstanding', ['Code', 'Student', 'Invoice', 'Due', 'Amount', 'Paid', 'Balance', 'Status'], $o); }
@@ -59,6 +74,8 @@ view_start(); ?>
   <section class="panel"><h2>Courses</h2><p class="muted">Enrollment, completion rate and average result per course.</p><a class="btn" href="<?= url('reports', ['a' => 'courses']) ?>">Open</a></section>
   <section class="panel"><h2>Attendance</h2><p class="muted">Attendance rate for each batch.</p><a class="btn" href="<?= url('reports', ['a' => 'attendance']) ?>">Open</a></section>
   <section class="panel"><h2>Gradebook</h2><p class="muted">Per-batch results with CSV export.</p><a class="btn" href="<?= url('assessments', ['t' => 'gradebook']) ?>">Open</a></section>
+  <section class="panel"><h2>AI data (for the evaluation)</h2><p class="muted">Anonymised early-warning training data, and the review log of AI-drafted quiz questions.</p>
+    <a class="btn" href="<?= url('reports', ['a' => 'ml_csv']) ?>">Early-warning CSV</a> <a class="btn" href="<?= url('reports', ['a' => 'ai_csv']) ?>">AI drafts CSV</a></section>
   <section class="panel"><h2>Student transcript</h2><p class="muted">Open any student and choose Transcript to print one.</p><a class="btn" href="<?= url('students') ?>">Find a student</a></section>
 </div>
 <?php endif;

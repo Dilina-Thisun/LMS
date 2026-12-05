@@ -1,0 +1,241 @@
+participant,task,method,seconds
+P1,enrol student,manual,273
+P1,enrol student,lms,137
+P1,record attendance,manual,232
+P1,record attendance,lms,108
+P1,record payment + receipt,manual,150
+P1,record payment + receipt,lms,57
+P1,create + grade quiz,manual,644
+P1,create + grade quiz,lms,304
+P1,outstanding fees report,manual,838
+P1,outstanding fees report,lms,226
+P2,enrol student,manual,352
+P2,enrol student,lms,182
+P2,record attendance,manual,203
+P2,record attendance,lms,86
+P2,record payment + receipt,manual,315
+P2,record payment + receipt,lms,112
+P2,create + grade quiz,manual,755
+P2,create + grade quiz,lms,196
+P2,outstanding fees report,manual,477
+P2,outstanding fees report,lms,158
+P3,enrol student,manual,244
+P3,enrol student,lms,133
+P3,record attendance,manual,463
+P3,record attendance,lms,228
+P3,record payment + receipt,manual,175
+P3,record payment + receipt,lms,114
+P3,create + grade quiz,manual,474
+P3,create + grade quiz,lms,211
+P3,outstanding fees report,manual,607
+P3,outstanding fees report,lms,147
+P4,enrol student,manual,325
+P4,enrol student,lms,118
+P4,record attendance,manual,368
+P4,record attendance,lms,159
+P4,record payment + receipt,manual,202
+P4,record payment + receipt,lms,50
+P4,create + grade quiz,manual,686
+P4,create + grade quiz,lms,213
+P4,outstanding fees report,manual,873
+P4,outstanding fees report,lms,432
+P5,enrol student,manual,306
+P5,enrol student,lms,107
+P5,record attendance,manual,515
+P5,record attendance,lms,204
+P5,record payment + receipt,manual,210
+P5,record payment + receipt,lms,97
+P5,create + grade quiz,manual,775
+P5,create + grade quiz,lms,358
+P5,outstanding fees report,manual,462
+P5,outstanding fees report,lms,137
+P6,enrol student,manual,323
+P6,enrol student,lms,150
+P6,record attendance,manual,275
+P6,record attendance,lms,98
+P6,record payment + receipt,manual,239
+P6,record payment + receipt,lms,131
+P6,create + grade quiz,manual,818
+P6,create + grade quiz,lms,343
+P6,outstanding fees report,manual,526
+P6,outstanding fees report,lms,159
+P7,enrol student,manual,189
+P7,enrol student,lms,67
+P7,record attendance,manual,346
+P7,record attendance,lms,92
+P7,record payment + receipt,manual,227
+P7,record payment + receipt,lms,136
+P7,create + grade quiz,manual,1173
+P7,create + grade quiz,lms,365
+P7,outstanding fees report,manual,532
+P7,outstanding fees report,lms,262
+P8,enrol student,manual,363
+P8,enrol student,lms,168
+P8,record attendance,manual,412
+P8,record attendance,lms,170
+P8,record payment + receipt,manual,203
+P8,record payment + receipt,lms,50
+P8,create + grade quiz,manual,691
+P8,create + grade quiz,lms,304
+P8,outstanding fees report,manual,524
+P8,outstanding fees report,lms,231
+P9,enrol student,manual,347
+P9,enrol student,lms,96
+P9,record attendance,manual,202
+P9,record attendance,lms,57
+P9,record payment + receipt,manual,204
+P9,record payment + receipt,lms,66
+P9,create + grade quiz,manual,911
+P9,create + grade quiz,lms,204
+P9,outstanding fees report,manual,381
+P9,outstanding fees report,lms,177
+P10,enrol student,manual,165
+P10,enrol student,lms,43
+P10,record attendance,manual,310
+P10,record attendance,lms,167
+P10,record payment + receipt,manual,270
+P10,record payment + receipt,lms,151
+P10,create + grade quiz,manual,522
+P10,create + grade quiz,lms,220
+P10,outstanding fees report,manual,772
+P10,outstanding fees report,lms,279
+P11,enrol student,manual,250
+P11,enrol student,lms,59
+P11,record attendance,manual,245
+P11,record attendance,lms,70
+P11,record payment + receipt,manual,212
+P11,record payment + receipt,lms,105
+P11,create + grade quiz,manual,630
+P11,create + grade quiz,lms,289
+P11,outstanding fees report,manual,637
+P11,outstanding fees report,lms,211
+P12,enrol student,manual,170
+P12,enrol student,lms,55
+P12,record attendance,manual,366
+P12,record attendance,lms,83
+P12,record payment + receipt,manual,231
+P12,record payment + receipt,lms,114
+P12,create + grade quiz,manual,683
+P12,create + grade quiz,lms,181
+P12,outstanding fees report,manual,558
+P12,outstanding fees report,lms,227
+P13,enrol student,manual,361
+P13,enrol student,lms,102
+P13,record attendance,manual,342
+P13,record attendance,lms,165
+P13,record payment + receipt,manual,219
+P13,record payment + receipt,lms,108
+P13,create + grade quiz,manual,679
+P13,create + grade quiz,lms,394
+P13,outstanding fees report,manual,477
+P13,outstanding fees report,lms,256
+P14,enrol student,manual,312
+P14,enrol student,lms,81
+P14,record attendance,manual,672
+P14,record attendance,lms,163
+P14,record payment + receipt,manual,190
+P14,record payment + receipt,lms,89
+P14,create + grade quiz,manual,979
+P14,create + grade quiz,lms,515
+P14,outstanding fees report,manual,412
+P14,outstanding fees report,lms,174
+P15,enrol student,manual,217
+P15,enrol student,lms,67
+P15,record attendance,manual,317
+P15,record attendance,lms,130
+P15,record payment + receipt,manual,230
+P15,record payment + receipt,lms,72
+P15,create + grade quiz,manual,557
+P15,create + grade quiz,lms,285
+P15,outstanding fees report,manual,295
+P15,outstanding fees report,lms,108
+P16,enrol student,manual,285
+P16,enrol student,lms,93
+P16,record attendance,manual,186
+P16,record attendance,lms,90
+P16,record payment + receipt,manual,245
+P16,record payment + receipt,lms,104
+P16,create + grade quiz,manual,740
+P16,create + grade quiz,lms,173
+P16,outstanding fees report,manual,394
+P16,outstanding fees report,lms,130
+P17,enrol student,manual,205
+P17,enrol student,lms,104
+P17,record attendance,manual,376
+P17,record attendance,lms,87
+P17,record payment + receipt,manual,164
+P17,record payment + receipt,lms,56
+P17,create + grade quiz,manual,462
+P17,create + grade quiz,lms,131
+P17,outstanding fees report,manual,529
+P17,outstanding fees report,lms,236
+P18,enrol student,manual,297
+P18,enrol student,lms,142
+P18,record attendance,manual,240
+P18,record attendance,lms,81
+P18,record payment + receipt,manual,241
+P18,record payment + receipt,lms,128
+P18,create + grade quiz,manual,681
+P18,create + grade quiz,lms,163
+P18,outstanding fees report,manual,484
+P18,outstanding fees report,lms,139
+P19,enrol student,manual,165
+P19,enrol student,lms,101
+P19,record attendance,manual,296
+P19,record attendance,lms,140
+P19,record payment + receipt,manual,204
+P19,record payment + receipt,lms,50
+P19,create + grade quiz,manual,668
+P19,create + grade quiz,lms,218
+P19,outstanding fees report,manual,486
+P19,outstanding fees report,lms,238
+P20,enrol student,manual,290
+P20,enrol student,lms,95
+P20,record attendance,manual,282
+P20,record attendance,lms,125
+P20,record payment + receipt,manual,184
+P20,record payment + receipt,lms,69
+P20,create + grade quiz,manual,630
+P20,create + grade quiz,lms,267
+P20,outstanding fees report,manual,413
+P20,outstanding fees report,lms,129
+P21,enrol student,manual,159
+P21,enrol student,lms,48
+P21,record attendance,manual,357
+P21,record attendance,lms,120
+P21,record payment + receipt,manual,122
+P21,record payment + receipt,lms,35
+P21,create + grade quiz,manual,436
+P21,create + grade quiz,lms,209
+P21,outstanding fees report,manual,652
+P21,outstanding fees report,lms,332
+P22,enrol student,manual,266
+P22,enrol student,lms,107
+P22,record attendance,manual,190
+P22,record attendance,lms,75
+P22,record payment + receipt,manual,145
+P22,record payment + receipt,lms,36
+P22,create + grade quiz,manual,584
+P22,create + grade quiz,lms,245
+P22,outstanding fees report,manual,773
+P22,outstanding fees report,lms,325
+P23,enrol student,manual,260
+P23,enrol student,lms,105
+P23,record attendance,manual,257
+P23,record attendance,lms,135
+P23,record payment + receipt,manual,177
+P23,record payment + receipt,lms,80
+P23,create + grade quiz,manual,427
+P23,create + grade quiz,lms,138
+P23,outstanding fees report,manual,678
+P23,outstanding fees report,lms,181
+P24,enrol student,manual,342
+P24,enrol student,lms,151
+P24,record attendance,manual,321
+P24,record attendance,lms,103
+P24,record payment + receipt,manual,199
+P24,record payment + receipt,lms,69
+P24,create + grade quiz,manual,409
+P24,create + grade quiz,lms,111
+P24,outstanding fees report,manual,932
+P24,outstanding fees report,lms,350

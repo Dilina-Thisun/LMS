@@ -1,0 +1,125 @@
+{
+ "source": "synthetic",
+ "rows": 400,
+ "at_risk_share": 0.255,
+ "features": [
+  "attendance_rate",
+  "avg_score",
+  "fee_arrears_ratio"
+ ],
+ "folds": 10,
+ "models": {
+  "logistic_regression": {
+   "accuracy": {
+    "mean": 0.72,
+    "sd": 0.06433419688539595
+   },
+   "precision": {
+    "mean": 0.4743489190548013,
+    "sd": 0.08541756092687829
+   },
+   "recall": {
+    "mean": 0.7163636363636364,
+    "sd": 0.095519458447736
+   },
+   "f1": {
+    "mean": 0.5681746031746033,
+    "sd": 0.08247926326157858
+   }
+  },
+  "random_forest": {
+   "accuracy": {
+    "mean": 0.7275,
+    "sd": 0.08535058419379576
+   },
+   "precision": {
+    "mean": 0.48765262515262514,
+    "sd": 0.13457369003415767
+   },
+   "recall": {
+    "mean": 0.639090909090909,
+    "sd": 0.13216082253049713
+   },
+   "f1": {
+    "mean": 0.5484318435188001,
+    "sd": 0.12417792741511462
+   }
+  },
+  "rule_baseline": {
+   "accuracy": {
+    "mean": 0.71,
+    "sd": 0.07090682462060885
+   },
+   "precision": {
+    "mean": 0.45488522098816214,
+    "sd": 0.1103490227643019
+   },
+   "recall": {
+    "mean": 0.5299999999999999,
+    "sd": 0.10808033606995959
+   },
+   "f1": {
+    "mean": 0.48477151630469706,
+    "sd": 0.09870174467054817
+   }
+  }
+ },
+ "tests": {
+  "logistic_regression_vs_rule_f1": {
+   "mean_diff": 0.08340308686990612,
+   "wilcoxon_p_one_sided": 0.0029296875
+  },
+  "random_forest_vs_rule_f1": {
+   "mean_diff": 0.06366032721410297,
+   "wilcoxon_p_one_sided": 0.009765625
+  }
+ },
+ "confusion_matrix": {
+  "labels": [
+   "not at risk",
+   "at risk"
+  ],
+  "matrices": {
+   "logistic_regression": [
+    [
+     215,
+     83
+    ],
+    [
+     29,
+     73
+    ]
+   ],
+   "random_forest": [
+    [
+     226,
+     72
+    ],
+    [
+     37,
+     65
+    ]
+   ],
+   "rule_baseline": [
+    [
+     230,
+     68
+    ],
+    [
+     48,
+     54
+    ]
+   ]
+  }
+ },
+ "best_model": "logistic_regression",
+ "meets_O3": {
+  "recall_at_least_0.70": true,
+  "f1_above_rule": true
+ },
+ "feature_importance": {
+  "attendance_rate": -0.7543472437096533,
+  "avg_score": -0.6064481872931623,
+  "fee_arrears_ratio": 0.5572924063519457
+ }
+}

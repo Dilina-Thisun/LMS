@@ -18,3 +18,15 @@ CREATE TABLE IF NOT EXISTS ai_drafts (
   KEY idx_draft_quiz (quiz_id, status),
   CONSTRAINT fk_draft_quiz FOREIGN KEY (quiz_id) REFERENCES quizzes(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- risk_scores: latest early-warning result for each active enrolment (refreshed on demand from the dashboard).
+CREATE TABLE IF NOT EXISTS risk_scores (
+  enrollment_id INT NOT NULL PRIMARY KEY,
+  score DECIMAL(5,4) NULL,                 -- probability of being at risk (NULL when only the rule baseline was available)
+  level VARCHAR(8) NOT NULL,               -- low | medium | high
+  source VARCHAR(8) NOT NULL,              -- model | lr | rule
+  features TEXT NULL,
+  reasons VARCHAR(255) NULL,
+  scored_at DATETIME NOT NULL,
+  CONSTRAINT fk_risk_enr FOREIGN KEY (enrollment_id) REFERENCES enrollments(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

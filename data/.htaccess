@@ -1,0 +1,8 @@
+# Keep backups, uploads, sessions and logs out of reach of the browser (Apache / XAMPP).
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>

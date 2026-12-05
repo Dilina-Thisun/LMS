@@ -1,4 +1,9 @@
 <?php
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('action') === 'risk_refresh') {
+    csrf_check(); $r = risk_scan();
+    flash('ok', $r['scored'] ? 'Risk scores updated for ' . $r['scored'] . ' students (' . $r['levels']['high'] . ' high, ' . $r['levels']['medium'] . ' medium).' : 'Nothing to score yet. Record attendance or results first.');
+    redirect('dashboard');
+}
 $today = date('Y-m-d');
 $stat = [
     'Active students' => (int)val("SELECT COUNT(*) FROM students WHERE status='active'"),
@@ -25,6 +30,8 @@ $checks = [
 ];
 $todo = array_filter($checks, fn($c) => !$c[1]);
 $activity = rows('SELECT * FROM activity ORDER BY id DESC LIMIT 8');
+$riskRows = rows("SELECT r.*, e.id AS eid, " . SNAME . " AS sname, b.name AS batch FROM risk_scores r JOIN enrollments e ON e.id=r.enrollment_id JOIN students s ON s.id=e.student_id JOIN batches b ON b.id=e.batch_id WHERE r.level IN ('high','medium') ORDER BY (r.level='high') DESC, r.score DESC LIMIT 6");
+$riskN = row("SELECT COUNT(*) n, SUM(level='high') h, SUM(level='medium') m, MAX(scored_at) at, MAX(source) src FROM risk_scores"); $riskModel = risk_model_info();
 
 view_start(); ?>
 <div class="page-head"><div><h1><?= e(setting('institute_name')) ?></h1><p class="muted">Welcome back, <?= e($user['name']) ?>.</p></div>
@@ -41,6 +48,13 @@ view_start(); ?>
 <div class="cols">
   <section class="panel"><h2>Overdue fees <span class="pill"><?= count($over) ?></span></h2><?php if (!$over): ?><p class="muted">Nothing overdue.</p><?php endif; ?>
     <table class="tbl"><?php foreach ($over as $i): ?><tr><td><a href="<?= url('students', ['a' => 'view', 'id' => $i['student_id']]) ?>"><?= e($i['sname']) ?></a><br><small class="muted"><?= e($i['title']) ?></small></td><td class="neg nowrap"><?= fdate($i['due_date']) ?></td><td class="right"><?= money($i['amount'] - $i['paid']) ?></td><td><a class="btn small primary" href="<?= url('fees', ['a' => 'pay', 'invoice' => $i['id']]) ?>">Pay</a></td></tr><?php endforeach; ?></table></section>
+  <section class="panel"><h2>At-risk students <span class="pill"><?= (int)$riskN['h'] ?> high</span></h2>
+    <?php if (!(int)$riskN['n']): ?><p class="muted">No risk scores yet. Click Update to check active students.</p><?php endif; ?>
+    <table class="tbl"><?php foreach ($riskRows as $r): ?><tr><td><a href="<?= url('enrollments', ['a' => 'view', 'id' => $r['eid']]) ?>"><?= e($r['sname']) ?></a><br><small class="muted"><?= e($r['batch']) ?><?= $r['reasons'] ? ' · ' . e($r['reasons']) : '' ?></small></td>
+      <td class="right"><?= badge($r['level'] === 'high' ? 'overdue' : 'partial') ?><?= $r['score'] !== null ? '<br><small class="muted">' . round($r['score'] * 100) . '%</small>' : '' ?></td></tr><?php endforeach; ?></table>
+    <form method="post" class="row" style="margin-top:.6rem"><?= csrf_field() ?><input type="hidden" name="action" value="risk_refresh"><button class="btn small">Update risk scores</button>
+      <small class="muted"><?= (int)$riskN['n'] ? 'Updated ' . e($riskN['at']) . ' · ' : '' ?><?= $riskN['src'] === 'rule' ? 'rule: attendance below ' . round($thr) . '%' : ($riskModel ? 'model: ' . e(str_replace('_', ' ', $riskModel['best_model'])) . ' (' . e($riskModel['source']) . ')' : 'no model installed, using attendance rule') ?></small></form>
+    <p class="muted small">Advice for staff only. A teacher decides what to do.</p></section>
   <section class="panel"><h2>Low attendance <span class="pill"><?= count($low) ?></span></h2><?php if (!$low): ?><p class="muted">Everyone is above <?= round($thr) ?>% (after 3+ sessions).</p><?php endif; ?>
     <table class="tbl"><?php foreach (array_slice($low, 0, 6) as $r): ?><tr><td><a href="<?= url('enrollments', ['a' => 'view', 'id' => $r['id']]) ?>"><?= e($r['sname']) ?></a><br><small class="muted"><?= e($r['batch']) ?></small></td><td class="right neg"><?= round($r['rate']) ?>%</td></tr><?php endforeach; ?></table></section>
 </div>
