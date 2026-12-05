@@ -69,3 +69,7 @@ Set `define('RISK_PYTHON', 'C:/Python312/python.exe');` in `app/config.local.php
 | Statistics (H1-H5, O1-O6) | `python eval/analyze.py --data eval/data` (templates in `eval/templates`) |
 | Demo data (synthetic) | `python tests/seed_bulk.py \| mysql -uroot lms` |
 Never load the synthetic seed into a database that holds real records.
+
+## CI / CD (GitHub Actions)
+- `.github/workflows/main.yml` runs on every push and pull request to `main`: PHP syntax check; PHPUnit with a MariaDB service and the Python ML pipeline (trained on synthetic data, so the Python scoring tests run); the evaluation script on synthetic participants; the automated security check; and the 20-user load test against the seeded demo database. Model metrics are uploaded as a build artifact.
+- `.github/workflows/release.yml` is the delivery step: pushing a tag such as `v2.1.0` builds an installable zip (no tests, no local config, empty data folders) and attaches it to a GitHub Release. The system is installed offline on an institute PC, so a release zip is the deployment unit (see `docs/DEPLOYMENT.md`); there is no server to deploy to.

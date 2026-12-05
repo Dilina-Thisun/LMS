@@ -6,7 +6,7 @@ import argparse, http.cookiejar, re, subprocess, urllib.error, urllib.parse, url
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--base', default='http://127.0.0.1:8080/index.php'); ap.add_argument('--user', default='admin'); ap.add_argument('--password', default='admin123')
-ap.add_argument('--db-user', default=None); ap.add_argument('--db-name', default='lms'); a = ap.parse_args()
+ap.add_argument('--db-user', default=None); ap.add_argument('--db-host', default=None); ap.add_argument('--db-name', default='lms'); a = ap.parse_args()
 results = []
 def check(name, ok, note=''): results.append((name, bool(ok), note)); print(('PASS ' if ok else 'FAIL ') + name + (f'  ({note})' if note else ''))
 
@@ -47,10 +47,10 @@ xss = '<script>alert(1)</script>'
 _, page, _ = fetch(op, f'{a.base}?r=students&q={urllib.parse.quote(xss)}'); check('script tag in a search box is escaped in the page', xss not in page)
 
 st, _, r = fetch(anon, a.base.rsplit('/', 1)[0] + '/data/.keep'); srv = r.headers.get('Server', '')
-if srv.startswith('PHP'): print('SKIP data/ folder protection: PHP built-in server ignores .htaccess; test it on Apache/XAMPP or PHPDesktop')
+if (not srv) or srv.startswith('PHP'): print('SKIP data/ folder protection: PHP built-in server ignores .htaccess; test it on Apache/XAMPP or PHPDesktop')
 else: check('data/ files cannot be downloaded through the web server', st in (403, 404), f'HTTP {st}')
 
 if a.db_user is not None:
-    out = subprocess.run(['mysql', f'-u{a.db_user}', a.db_name, '-N', '-e', 'SELECT password_hash FROM users'], capture_output=True, text=True).stdout.split()
+    out = subprocess.run(['mysql', *([f'-h{a.db_host}'] if a.db_host else []), f'-u{a.db_user}', a.db_name, '-N', '-e', 'SELECT password_hash FROM users'], capture_output=True, text=True).stdout.split()
     check('every stored password is a bcrypt hash', out and all(h.startswith('$2y$') for h in out))
 print(f'\n{sum(ok for _, ok, _ in results)}/{len(results)} checks passed'); raise SystemExit(0 if all(ok for _, ok, _ in results) else 1)

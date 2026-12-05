@@ -3,8 +3,10 @@ something to work on. Usage:  python seed_bulk.py | mysql -uroot lms     Never i
 import numpy as np, datetime as dt
 rng = np.random.default_rng(7)
 out = ["SET NAMES utf8mb4;",
-       "INSERT IGNORE INTO courses(id,code,title,category_id,description,fee,duration,status,created_at) VALUES (50,'DEMO50','Demo Diploma',1,'Synthetic demo course',30000,'3 months','published','2026-01-01 09:00:00');",
-       "INSERT IGNORE INTO batches(id,course_id,name,instructor_id,start_date,end_date,schedule,capacity,status) VALUES (50,50,'DEMO Jan-Apr 2026',1,'2026-01-05','2026-04-05','Mondays',60,'completed'),(51,50,'DEMO Oct-Jan',1,'2026-10-05','2027-01-05','Mondays',60,'running');",
+       "INSERT IGNORE INTO categories(id,name) VALUES (50,'Demo');",
+       "INSERT IGNORE INTO instructors(id,name) VALUES (50,'Demo Instructor');",
+       "INSERT IGNORE INTO courses(id,code,title,category_id,description,fee,duration,status,created_at) VALUES (50,'DEMO50','Demo Diploma',50,'Synthetic demo course',30000,'3 months','published','2026-01-01 09:00:00');",
+       "INSERT IGNORE INTO batches(id,course_id,name,instructor_id,start_date,end_date,schedule,capacity,status) VALUES (50,50,'DEMO Jan-Apr 2026',50,'2026-01-05','2026-04-05','Mondays',60,'completed'),(51,50,'DEMO Oct-Jan',50,'2026-10-05','2027-01-05','Mondays',60,'running');",
        "INSERT IGNORE INTO quizzes(id,course_id,title,pass_pct,minutes,created_at) VALUES (50,50,'Demo quiz 1',50,0,NOW()),(51,50,'Demo quiz 2',50,0,NOW()),(52,50,'Demo quiz 3',50,0,NOW());",
        "INSERT IGNORE INTO exams(id,course_id,title,max_marks,exam_date) VALUES (50,50,'Demo final exam',100,'2026-04-05');"]
 def d(s, n): return (dt.date.fromisoformat(s) + dt.timedelta(days=n)).isoformat()

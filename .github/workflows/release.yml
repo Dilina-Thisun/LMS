@@ -1,0 +1,35 @@
+name: Release
+
+# Continuous delivery for an offline system: every tag v* produces a ready-to-install zip
+# (copy into PHPDesktop or XAMPP, see docs/DEPLOYMENT.md) and attaches it to a GitHub Release.
+on:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring, zip, curl
+      - name: Syntax check before packaging
+        run: find . -type f -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+      - name: Build the release zip (no tests, no git data, no local config)
+        run: |
+          NAME="lms-${GITHUB_REF_NAME}"
+          mkdir -p "dist/$NAME"
+          rsync -a --exclude='.git' --exclude='.github' --exclude='tests' --exclude='eval/sample' --exclude='eval/data' \
+            --exclude='app/config.local.php' --exclude='data/sessions/*' --exclude='data/backups/*' --exclude='data/uploads/*' \
+            --exclude='ml/data/*.csv' --exclude='__pycache__' ./ "dist/$NAME/"
+          mkdir -p "dist/$NAME/data/sessions" "dist/$NAME/data/backups" "dist/$NAME/data/uploads"
+          (cd dist && zip -qr "$NAME.zip" "$NAME")
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true
