@@ -1,0 +1,24 @@
+{
+ "features": [
+  "attendance_rate",
+  "avg_score"
+ ],
+ "median": [
+  90.0,
+  55.0
+ ],
+ "mean": [
+  86.13924050632912,
+  54.54430379746835
+ ],
+ "scale": [
+  17.37977449360278,
+  16.574952483544493
+ ],
+ "coef": [
+  -0.2478390902977028,
+  -2.908194028123138
+ ],
+ "intercept": -1.029401416709855,
+ "source": "UCI Student Performance, maths file (Cortez and Silva 2008), G1 + absences"
+}

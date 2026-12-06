@@ -57,6 +57,7 @@ pip install -r ml/requirements.txt
 python ml/make_demo_data.py                       # SYNTHETIC practice data, or export real data: Reports > AI data > Early-warning CSV
 python ml/train_model.py --data ml/data/demo_training.csv --out ml/model --source synthetic
 ```
+Public-data validation (UCI Student Performance, CC BY 4.0; files in `ml/data/`, results in `ml/model_uci/`): see `docs/AI_COMPONENTS.md`. To evaluate O3 on it: `python eval/analyze.py --model-metrics ml/model_uci/metrics.json`.
 Set `define('RISK_PYTHON', 'C:/Python312/python.exe');` in `app/config.local.php` if `python` is not on the PATH. See `docs/AI_COMPONENTS.md`.
 
 ## Tests and evaluation

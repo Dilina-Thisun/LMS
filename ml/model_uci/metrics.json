@@ -1,0 +1,123 @@
+{
+ "source": "UCI Student Performance, maths file (Cortez and Silva 2008), G1 + absences",
+ "rows": 395,
+ "at_risk_share": 0.3291139240506329,
+ "features": [
+  "attendance_rate",
+  "avg_score"
+ ],
+ "folds": 10,
+ "models": {
+  "logistic_regression": {
+   "accuracy": {
+    "mean": 0.8355128205128205,
+    "sd": 0.04102141181904912
+   },
+   "precision": {
+    "mean": 0.717769248725131,
+    "sd": 0.05337128147125875
+   },
+   "recall": {
+    "mean": 0.8307692307692307,
+    "sd": 0.14413814689800203
+   },
+   "f1": {
+    "mean": 0.7642500655723078,
+    "sd": 0.07666329965319725
+   }
+  },
+  "random_forest": {
+   "accuracy": {
+    "mean": 0.8507051282051282,
+    "sd": 0.03193633233190591
+   },
+   "precision": {
+    "mean": 0.7311064425770308,
+    "sd": 0.054066198249069226
+   },
+   "recall": {
+    "mean": 0.876923076923077,
+    "sd": 0.09730085108210398
+   },
+   "f1": {
+    "mean": 0.7935055368559262,
+    "sd": 0.047142731804271185
+   }
+  },
+  "rule_baseline": {
+   "accuracy": {
+    "mean": 0.6555128205128204,
+    "sd": 0.04816392886925877
+   },
+   "precision": {
+    "mean": 0.45647130647130646,
+    "sd": 0.12044085232058227
+   },
+   "recall": {
+    "mean": 0.23076923076923078,
+    "sd": 0.11467015269229691
+   },
+   "f1": {
+    "mean": 0.2965260668124445,
+    "sd": 0.11411226667659455
+   }
+  }
+ },
+ "tests": {
+  "logistic_regression_vs_rule_f1": {
+   "mean_diff": 0.46772399875986304,
+   "wilcoxon_p_one_sided": 0.0009765625
+  },
+  "random_forest_vs_rule_f1": {
+   "mean_diff": 0.49697947004348164,
+   "wilcoxon_p_one_sided": 0.0009765625
+  }
+ },
+ "confusion_matrix": {
+  "labels": [
+   "not at risk",
+   "at risk"
+  ],
+  "matrices": {
+   "logistic_regression": [
+    [
+     222,
+     43
+    ],
+    [
+     22,
+     108
+    ]
+   ],
+   "random_forest": [
+    [
+     222,
+     43
+    ],
+    [
+     16,
+     114
+    ]
+   ],
+   "rule_baseline": [
+    [
+     229,
+     36
+    ],
+    [
+     100,
+     30
+    ]
+   ]
+  }
+ },
+ "best_model": "random_forest",
+ "meets_O3": {
+  "recall_at_least_0.70": true,
+  "f1_above_rule": true
+ },
+ "feature_importance": {
+  "attendance_rate": 0.1259768068935623,
+  "avg_score": 0.8740231931064376
+ }
+}
