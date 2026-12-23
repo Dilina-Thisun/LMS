@@ -7,6 +7,7 @@ require __DIR__ . '/lib.php';
 require __DIR__ . '/dump.php';
 require __DIR__ . '/ai.php';
 require __DIR__ . '/risk.php';
+require __DIR__ . '/import.php';
 
 db(); // creates data folders, creates + migrates the database on first run
 session_save_path(DATA_DIR . '/sessions');

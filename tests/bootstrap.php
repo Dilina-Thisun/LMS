@@ -9,5 +9,6 @@ require dirname(__DIR__) . '/app/auth.php';
 require dirname(__DIR__) . '/app/lib.php';
 require dirname(__DIR__) . '/app/ai.php';
 require dirname(__DIR__) . '/app/risk.php';
+require dirname(__DIR__) . '/app/import.php';
 db();
 require __DIR__ . '/unit/DbTestCase.php';

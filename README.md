@@ -74,3 +74,11 @@ Never load the synthetic seed into a database that holds real records.
 ## CI / CD (GitHub Actions)
 - `.github/workflows/main.yml` runs on every push and pull request to `main`: PHP syntax check; PHPUnit with a MariaDB service and the Python ML pipeline (trained on synthetic data, so the Python scoring tests run); the evaluation script on synthetic participants; the automated security check; and the 20-user load test against the seeded demo database. Model metrics are uploaded as a build artifact.
 - `.github/workflows/release.yml` is the delivery step: pushing a tag such as `v2.1.0` builds an installable zip (no tests, no local config, empty data folders) and attaches it to a GitHub Release. The system is installed offline on an institute PC, so a release zip is the deployment unit (see `docs/DEPLOYMENT.md`); there is no server to deploy to.
+
+## Demo data: 100 synthetic students
+`demo/students_100.csv` has 100 INVENTED students (made-up names, fake phone numbers and `example.invalid` emails, codes DM-001 to DM-100).
+1. Students > **Import CSV** > choose `demo/students_100.csv` (this is also the way to load a real institute's student list).
+2. `mysql -uroot lms < demo/demo_history.sql` adds 2 courses, 2 batches, 100 enrolments, attendance, quiz and exam results, invoices and payments.
+3. Dashboard > At-risk students > **Update risk scores**; Reports > AI data > *Early-warning CSV* gives 70 finished enrolments (11 at risk) for the training pipeline.
+4. Remove it all again: `mysql -uroot lms < demo/remove_demo.sql`. Regenerate with `python demo/make_demo.py`.
+Never present this data as real institute data or as evaluation data.

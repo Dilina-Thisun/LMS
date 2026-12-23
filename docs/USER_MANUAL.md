@@ -8,6 +8,7 @@ Open the system in the browser (PHPDesktop window or `http://localhost/`). Log i
 | Task | Where | Steps |
 |---|---|---|
 | Add a student | Students > New | Fill the name and phone, Save. The student code is created automatically. |
+| Import many students | Students > Import CSV | Download the template, fill one row per student (only first_name is required), choose the file. Students whose code or NIC already exist are skipped; the page lists any rows with problems. |
 | Enrol into a batch | Enrollment > New | Choose student and batch, choose the fee plan (instalments), Save. Monthly invoices are created. |
 | Take a payment | Fees > open the invoice > Record payment | Enter amount and method. Partial payments are allowed. **Print receipt** opens the receipt. |
 | See who owes money | Fees > Overdue, or Reports > Outstanding fees | Export CSV for the owner. |

@@ -42,6 +42,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash('ok', 'Student saved.');
         redirect('students', ['a' => 'view', 'id' => $id]);
     }
+    if ($act === 'import') {
+        $f = $_FILES['csv'] ?? null;
+        if (!$f || $f['error'] !== UPLOAD_ERR_OK || $f['size'] > 2 * 1024 * 1024 || strtolower(pathinfo($f['name'], PATHINFO_EXTENSION)) !== 'csv') { flash('err', 'Choose a .csv file smaller than 2 MB.'); redirect('students', ['a' => 'import']); }
+        $r = students_import_csv($f['tmp_name']);
+        if ($r['fatal']) { flash('err', $r['fatal']); redirect('students', ['a' => 'import']); }
+        log_activity('students imported', $r['added'] . ' added, ' . $r['skipped'] . ' skipped');
+        flash($r['added'] ? 'ok' : 'err', $r['added'] . ' students imported, ' . $r['skipped'] . ' skipped.');
+        foreach ($r['errors'] as $m) flash('err', $m);
+        redirect('students');
+    }
     if ($act === 'delete') {
         $id = (int)post('id');
         if ((int)val('SELECT COUNT(*) FROM payments WHERE student_id=?', [$id]) > 0) { flash('err', 'This student has payment records, so they cannot be deleted. Mark them inactive instead.'); redirect('students', ['a' => 'view', 'id' => $id]); }
@@ -60,8 +70,21 @@ if ($a === 'csv') {
     csv_out('students', ['Code', 'Name', 'Gender', 'DOB', 'NIC', 'Phone', 'Email', 'Address', 'Guardian', 'Guardian phone', 'Status'], $out);
 }
 
+if ($a === 'template') {
+    csv_out('students-import-template', STUDENT_IMPORT_COLUMNS, [['', 'Nimal', 'Perera', 'Male', '2006-04-15', '', '0771234567', '', 'No. 5, Main Street, Gampaha', 'Sunil Perera', '0712345678', 'active']]);
+}
+
 view_start();
-if ($a === 'new' || $a === 'edit'):
+if ($a === 'import'):
+?>
+<div class="page-head"><h1>Import students from CSV</h1><div class="row"><a class="btn" href="<?= url('students') ?>">Back</a></div></div>
+<section class="panel">
+  <p>The first row must be a header. Columns: <code><?= e(implode(', ', STUDENT_IMPORT_COLUMNS)) ?></code>. Only <b>first_name</b> is required (a single <code>name</code> column also works). Leave <code>code</code> empty to number students automatically. Students whose code or NIC already exists are skipped. Dates: 2006-04-15 or 15/04/2006.</p>
+  <p><a href="<?= url('students', ['a' => 'template']) ?>">Download a template</a></p>
+  <form method="post" enctype="multipart/form-data" class="form narrow"><?= csrf_field() ?><input type="hidden" name="action" value="import">
+    <label>CSV file<input type="file" name="csv" accept=".csv,text/csv" required></label><button class="btn primary">Import</button></form>
+</section>
+<?php elseif ($a === 'new' || $a === 'edit'):
     $s = $a === 'edit' ? row('SELECT * FROM students WHERE id=?', [(int)get('id')]) : ['status' => 'active'];
     if (!$s) { flash('err', 'Student not found.'); redirect('students'); }
     $cv = json_decode($s['custom'] ?? '{}', true) ?: [];
@@ -144,7 +167,7 @@ if ($a === 'new' || $a === 'edit'):
     $pg = paginate("$base WHERE " . implode(' AND ', $where) . " ORDER BY s.id DESC", $par);
 ?>
 <div class="page-head"><h1><?= e(t('Students')) ?> <span class="pill"><?= $pg['total'] ?></span></h1>
-  <div class="row"><a class="btn" href="<?= url('students', ['a' => 'csv']) ?>">Export CSV</a><a class="btn primary" href="<?= url('students', ['a' => 'new']) ?>">Add student</a></div></div>
+  <div class="row"><a class="btn" href="<?= url('students', ['a' => 'import']) ?>">Import CSV</a><a class="btn" href="<?= url('students', ['a' => 'csv']) ?>">Export CSV</a><a class="btn primary" href="<?= url('students', ['a' => 'new']) ?>">Add student</a></div></div>
 <form class="toolbar" method="get"><input type="hidden" name="r" value="students">
   <input name="q" value="<?= e($qs) ?>" placeholder="Search name, code, phone, NIC" type="search">
   <select name="status" onchange="this.form.submit()"><?php foreach (['active' => 'Active', 'inactive' => 'Inactive', 'alumni' => 'Alumni', 'all' => 'All'] as $k => $l): ?><option value="<?= $k ?>" <?= sel($k, $st) ?>><?= $l ?></option><?php endforeach; ?></select>
